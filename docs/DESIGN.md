@@ -19,7 +19,8 @@ Run a subset with `scripts/run_pipeline.py --stages ablation plots`.
 
 ## Ablation
 Each variant changes one thing from the baseline. All use a 21M-parameter model,
-1000 steps (about 65M tokens) and the same seed. Variants: LayerNorm, GELU,
+1000 steps (about 65M tokens). The baseline and the five closest variants are
+run with seeds 0, 1 and 2 (`notebooks/ablation_seeds.py`); the rest use seed 0. Variants: LayerNorm, GELU,
 learned positions, post-norm, untied weights, no warmup, constant LR, no weight
 decay, no gradient clipping, and a 2048-token vocabulary.
 

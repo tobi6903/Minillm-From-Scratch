@@ -24,33 +24,39 @@ Final validation loss: 1.171. Bits per byte: 0.4145.
 
 Each run is a smaller model (width 384) trained for 1000 steps (about 65M
 tokens), changing one thing from the baseline. Metric: validation bits per byte,
-lower is better. One seed each.
+lower is better. The baseline and the five closest variants ran with 3 seeds
+(mean ± standard deviation); the rest ran once.
 
-| variant | params (M) | val bits/byte | vs baseline |
-|---|---|---|---|
-| baseline | 20.8 | 0.5602 | +0.0000 |
-| no_weight_decay | 20.8 | 0.5610 | +0.0008 |
-| layernorm | 20.9 | 0.5612 | +0.0010 |
-| constant_lr | 20.8 | 0.5627 | +0.0025 |
-| no_grad_clip | 20.8 | 0.5636 | +0.0034 |
-| untied_weights | 24.0 | 0.5651 | +0.0050 |
-| vocab_2048 | 18.5 | 0.5802 | +0.0200 |
-| learned_pos | 21.0 | 0.5812 | +0.0210 |
-| gelu_ffn | 20.8 | 0.5947 | +0.0345 |
-| post_norm | 20.8 | 2.0632 | +1.5030 |
+| variant | params (M) | val bits/byte | vs baseline | seeds |
+|---|---|---|---|---|
+| baseline | 20.8 | 0.5612 ± 0.0018 | +0.0000 | 3 |
+| layernorm | 20.9 | 0.5614 ± 0.0010 | +0.0001 | 3 |
+| no_weight_decay | 20.8 | 0.5617 ± 0.0014 | +0.0005 | 3 |
+| constant_lr | 20.8 | 0.5640 ± 0.0015 | +0.0028 | 3 |
+| untied_weights | 24.0 | 0.5668 ± 0.0016 | +0.0056 | 3 |
+| no_grad_clip | 20.8 | 0.5675 ± 0.0044 | +0.0062 | 3 |
+| vocab_2048 | 18.5 | 0.5802 | +0.0189 | 1 |
+| learned_pos | 21.0 | 0.5812 | +0.0200 | 1 |
+| gelu_ffn | 20.8 | 0.5947 | +0.0335 | 1 |
+| no_warmup | 20.8 | 0.6169 | +0.0557 | 1 |
+| post_norm | 20.8 | 2.0632 | +1.5020 | 1 |
+
+The curve plot shows seed 0 of each variant.
 
 - **Post-norm failed to train** in this setup: its loss stayed at about 2.06
   bits per byte from the first evaluation (step 100) to step 1000. I have not
   tested why, or whether a lower learning rate would fix it.
-- **Warmup mattered most** among the training settings (+0.057 without it).
-- **SwiGLU beat GELU** (+0.035 for GELU) at about the same parameter count.
-- **RoPE beat learned positions** (+0.021).
-- **A 2048 vocabulary was worse** (+0.020). Bits per byte is comparable across
-  tokenizers. Its runs saw the same number of tokens, so less text.
-- **Untied weights used 3.2M more parameters** and did no better.
-- **Weight decay, norm type, LR decay and gradient clipping** differ from the
-  baseline by 0.0034 or less. With one seed, I do not treat these as real
-  differences. This may also change with longer training.
+- **Warmup mattered most** among the training settings (+0.056 without it).
+- **SwiGLU beat GELU** (+0.034 for GELU) at about the same parameter count.
+- **RoPE beat learned positions** (+0.020).
+- **A 2048 vocabulary was worse** (+0.019). Bits per byte is comparable across
+  tokenizers. Its run saw the same number of tokens, so less text.
+- **Tied weights, gradient clipping and LR decay each helped slightly.** Removing
+  any one of them was worse than the baseline with the same seed in all 3 seeds:
+  untied weights by 0.005 to 0.007 (despite 3.2M more parameters), no clipping
+  by 0.003 to 0.009, constant LR by 0.002 to 0.004.
+- **LayerNorm and no weight decay showed no clear difference.** Both were within
+  0.001 of the baseline in every seed. This may change with longer training.
 
 ## Instruction tuning
 ![loss](../results/loss_sft.png)
@@ -155,11 +161,10 @@ DPO:
   people would prefer its stories.
 - The rubric does not measure whether a story makes sense, and many stories from
   both SFT and DPO do not.
-- One seed per ablation.
+- Three seeds is a small sample, and five variants ran only once.
 - The ablations are short runs on a smaller model.
 - The model only knows simple stories.
 
 ## What I would try next
-- Repeat the close ablations with several seeds.
 - Rerun post-norm with a lower learning rate.
 - Judge SFT and DPO stories with people or a separate model.
