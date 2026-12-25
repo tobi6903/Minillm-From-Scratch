@@ -1,0 +1,39 @@
+{
+  "data": {
+    "dir": "data/tiny",
+    "raw_dir": "data/raw",
+    "vocab_size": 400,
+    "tokenizer_docs": 300,
+    "sft_examples": 200,
+    "sft_val_examples": 20,
+    "dpo_prompts": 24,
+    "eval_prompts": 8
+  },
+  "model": {"d_model": 64, "n_layers": 2, "n_heads": 4},
+  "train": {
+    "seq_len": 256, "batch_size": 4, "global_batch": 8, "max_steps": 30,
+    "lr": 3e-3, "warmup_steps": 5, "eval_every": 10, "eval_batches": 2, "log_every": 5, "save_every": 10
+  },
+  "sft": {
+    "seq_len": 256, "batch_size": 4, "global_batch": 8, "max_steps": 20,
+    "lr": 1e-3, "warmup_steps": 2, "eval_every": 10, "eval_batches": 2, "log_every": 5, "save_every": 10
+  },
+  "dpo_pairs": {"samples_per_prompt": 4, "temperature": 1.0, "max_new_tokens": 40, "min_gap": 0.01},
+  "dpo": {
+    "beta": 0.1,
+    "seq_len": 256, "batch_size": 2, "global_batch": 4, "max_steps": 6,
+    "lr": 1e-4, "warmup_steps": 1, "schedule": "constant", "weight_decay": 0.0,
+    "log_every": 2, "save_every": 3
+  },
+  "ablation": {
+    "shared": ["train.max_steps=10"],
+    "variants": {
+      "layernorm": ["model.norm=layer"],
+      "gelu_ffn": ["model.ffn=gelu"],
+      "learned_pos": ["model.pos=learned"],
+      "post_norm": ["model.prenorm=false"],
+      "untied_weights": ["model.tie_weights=false"],
+      "vocab_2048": ["data.vocab_size=300", "data.dir=data/tiny_vocab", "data.instruct=false"]
+    }
+  }
+}
