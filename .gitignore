@@ -1,0 +1,16 @@
+# environment and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.DS_Store
+
+# data, checkpoints and weights (too large for GitHub)
+/data/
+/runs/
+*.pt
+*.bin
+*.npz
+
+# local downloads and upload bundles
+/archive/
+minillm-code.zip
