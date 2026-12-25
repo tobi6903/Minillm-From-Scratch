@@ -1,0 +1,46 @@
+{
+  "data": {
+    "dir": "data/base",
+    "raw_dir": "data/raw",
+    "vocab_size": 8192,
+    "tokenizer_docs": 200000,
+    "sft_examples": 300000,
+    "sft_val_examples": 2000,
+    "dpo_prompts": 6000,
+    "eval_prompts": 500
+  },
+  "model": {"d_model": 512, "n_layers": 10, "n_heads": 8},
+  "train": {
+    "seq_len": 512, "batch_size": 64, "global_batch": 256, "max_steps": 4000,
+    "lr": 8e-4, "warmup_steps": 200, "eval_every": 250, "save_every": 250
+  },
+  "sft": {
+    "seq_len": 512, "batch_size": 32, "global_batch": 128, "max_steps": 2000,
+    "lr": 1e-4, "warmup_steps": 100, "eval_every": 200, "save_every": 200
+  },
+  "dpo_pairs": {"samples_per_prompt": 6, "temperature": 0.9, "max_new_tokens": 320, "min_gap": 0.5},
+  "dpo": {
+    "beta": 0.1,
+    "seq_len": 512, "batch_size": 16, "global_batch": 64, "max_steps": 300,
+    "lr": 5e-6, "warmup_steps": 30, "schedule": "constant", "weight_decay": 0.0,
+    "log_every": 10, "save_every": 100
+  },
+  "ablation": {
+    "shared": [
+      "model.d_model=384", "train.max_steps=1000", "train.warmup_steps=100",
+      "train.batch_size=64", "train.global_batch=128", "train.eval_every=100", "train.save_every=100"
+    ],
+    "variants": {
+      "layernorm": ["model.norm=layer"],
+      "gelu_ffn": ["model.ffn=gelu"],
+      "learned_pos": ["model.pos=learned"],
+      "post_norm": ["model.prenorm=false"],
+      "untied_weights": ["model.tie_weights=false"],
+      "no_warmup": ["train.warmup_steps=0"],
+      "constant_lr": ["train.schedule=constant"],
+      "no_weight_decay": ["train.weight_decay=0"],
+      "no_grad_clip": ["train.grad_clip=0"],
+      "vocab_2048": ["data.vocab_size=2048", "data.dir=data/vocab2048", "data.instruct=false"]
+    }
+  }
+}
