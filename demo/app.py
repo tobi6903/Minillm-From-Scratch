@@ -4,7 +4,7 @@ import os
 
 try:
     import spaces  # only on Hugging Face ZeroGPU; must be imported before torch uses CUDA
-    gpu = spaces.GPU
+    gpu = spaces.GPU(duration=30)  # seconds reserved; short requests use less visitor quota
 except ImportError:
     def gpu(fn):
         return fn

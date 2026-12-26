@@ -75,6 +75,10 @@ python scripts/chat.py --model runs/dpo/final.pt --words "dog,ball,happy"
 
 Any config value can be overridden: `--set model.norm=layer train.lr=3e-4`.
 
+## License
+
+The code is under the [MIT License](LICENSE).
+
 ## Data license
 
 TinyStories is published under CDLA-Sharing-1.0.
