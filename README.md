@@ -5,6 +5,8 @@ in plain PyTorch. The main model has 36M parameters and trains on
 [TinyStories](https://huggingface.co/datasets/roneneldan/TinyStories) with
 Kaggle's free GPUs.
 
+**Try it:** [live demo](https://huggingface.co/spaces/vasistasaimagam/minillm-demo) · [model weights](https://huggingface.co/vasistasaimagam/minillm)
+
 ## Results
 
 | Model | Rubric score (max 7) |
@@ -40,14 +42,16 @@ minillm/              the library
     sampling.py       sample replies and score them
 scripts/              one command per stage; run_pipeline.py runs them all
 configs/              base.json (real run), tiny.json (smoke test)
-notebooks/            kaggle.ipynb
+notebooks/            kaggle.ipynb, ablation_seeds.py
+demo/                 Gradio app and model card for Hugging Face
 tests/                unit tests, one file per part
 docs/                 report, design notes, Kaggle guide
 results/              tables, plots and training logs from the Kaggle run
 ```
 
 `data/` and `runs/` are created when you run it. They are not in the repository,
-so trained weights are not included.
+so trained weights are kept on
+[Hugging Face](https://huggingface.co/vasistasaimagam/minillm).
 
 ## Docs
 
